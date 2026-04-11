@@ -48,12 +48,12 @@ export default function ParticipantPage() {
 
   if (!session) {
     return (
-      <div dir={isRtl(selectedLanguage) ? 'rtl' : 'ltr'} className="min-h-screen flex items-center justify-center bg-white dark:bg-surface-950 p-6">
+      <div dir={isRtl(selectedLanguage) ? 'rtl' : 'ltr'} className="min-h-screen flex items-center justify-center bg-background p-6 animate-fade-in">
         <div className="max-w-md text-center">
-          <h1 className="text-xl font-semibold text-surface-900 dark:text-white">
+          <h1 className="text-xl font-semibold text-foreground">
             {t(selectedLanguage, 'notFoundTitle')}
           </h1>
-          <p className="mt-2 text-sm text-surface-500 dark:text-surface-400">
+          <p className="mt-2 text-sm text-muted-foreground">
             {t(selectedLanguage, 'notFoundBody')}
           </p>
         </div>
@@ -90,16 +90,16 @@ function LandingScreen({ language, setLanguage, onStart }) {
   const rtl = isRtl(language);
 
   return (
-    <div dir={rtl ? 'rtl' : 'ltr'} className="min-h-screen flex flex-col bg-white dark:bg-surface-950">
+    <div dir={rtl ? 'rtl' : 'ltr'} className="min-h-screen flex flex-col bg-background animate-fade-in">
       {/* Top bar: logo in corner, language selector in the opposite corner */}
-      <header className="flex items-center justify-between px-5 py-4">
+      <header className="flex items-center justify-between px-6 py-5">
         <div className="flex items-center gap-2" dir="ltr">
-          <span className="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center">
-            <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+          <span className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center">
+            <svg className="w-4 h-4 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
             </svg>
           </span>
-          <span className="text-sm font-semibold tracking-tight text-surface-900 dark:text-white">
+          <span className="text-sm font-semibold tracking-tight text-foreground">
             Insightful
           </span>
         </div>
@@ -108,7 +108,7 @@ function LandingScreen({ language, setLanguage, onStart }) {
           value={language}
           onChange={(e) => setLanguage(e.target.value)}
           dir="ltr"
-          className="text-xs bg-transparent border border-surface-200 dark:border-surface-700 rounded-lg px-2.5 py-1.5 text-surface-600 dark:text-surface-300 focus:outline-none focus:border-primary-500 cursor-pointer"
+          className="text-xs bg-muted/40 hover:bg-muted rounded-lg px-3 py-1.5 text-foreground border-0 focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer transition-colors"
           aria-label={t(language, 'changeLanguage')}
         >
           {LANGUAGES.map((lang) => (
@@ -122,15 +122,15 @@ function LandingScreen({ language, setLanguage, onStart }) {
       {/* Centered content */}
       <div className="flex-1 flex items-center justify-center px-6 pb-12">
         <div className="w-full max-w-md text-center">
-          <h1 className="text-2xl font-semibold text-surface-900 dark:text-white tracking-tight">
+          <h1 className="text-3xl font-semibold text-foreground tracking-tight">
             {t(language, 'beforeWeStart')}
           </h1>
-          <p className="mt-2 text-sm text-surface-500 dark:text-surface-400">
+          <p className="mt-2 text-sm text-muted-foreground">
             {t(language, 'consentSubtitle')}
           </p>
 
-          <div className="mt-8 flex justify-center">
-            <div className={`inline-block space-y-4 ${rtl ? 'text-right' : 'text-left'}`}>
+          <div className="mt-10 flex justify-center">
+            <div className={`inline-block space-y-5 stagger-children ${rtl ? 'text-right' : 'text-left'}`}>
               <LandingPoint
                 icon={
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -163,7 +163,7 @@ function LandingScreen({ language, setLanguage, onStart }) {
 
           <button
             onClick={onStart}
-            className="mt-8 w-full py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-medium text-sm transition-colors"
+            className="mt-10 w-full py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-sm transition-all duration-200"
           >
             {t(language, 'startInterview')}
           </button>
@@ -176,12 +176,12 @@ function LandingScreen({ language, setLanguage, onStart }) {
 function LandingPoint({ icon, title, body }) {
   return (
     <div className="flex gap-3 items-start">
-      <span className="flex-shrink-0 w-8 h-8 rounded-full bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 flex items-center justify-center">
+      <span className="flex-shrink-0 w-8 h-8 rounded-full bg-muted/60 text-primary flex items-center justify-center">
         {icon}
       </span>
       <div className="flex-1 min-w-0 pt-0.5">
-        <p className="text-sm font-semibold text-surface-900 dark:text-white">{title}</p>
-        <p className="mt-0.5 text-[13px] text-surface-500 dark:text-surface-400 leading-relaxed">{body}</p>
+        <p className="text-sm font-semibold text-foreground">{title}</p>
+        <p className="mt-0.5 text-[13px] text-muted-foreground leading-relaxed">{body}</p>
       </div>
     </div>
   );
@@ -371,17 +371,17 @@ function InterviewChat({ session, language, setLanguage, apiKey, provider, model
 
   if (done) {
     return (
-      <div dir={rtl ? 'rtl' : 'ltr'} className="min-h-screen flex items-center justify-center bg-white dark:bg-surface-950 p-6">
+      <div dir={rtl ? 'rtl' : 'ltr'} className="min-h-screen flex items-center justify-center bg-background p-6 animate-fade-in">
         <div className="w-full max-w-md text-center">
-          <div className="w-14 h-14 mx-auto mb-5 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
-            <svg className="w-7 h-7 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center animate-fade-in-scale">
+            <svg className="w-8 h-8 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h1 className="text-2xl font-semibold text-surface-900 dark:text-white tracking-tight">
+          <h1 className="text-3xl font-semibold text-foreground tracking-tight">
             {t(language, 'thankYou')}
           </h1>
-          <p className="mt-2 text-sm text-surface-500 dark:text-surface-400">
+          <p className="mt-3 text-sm text-muted-foreground">
             {t(language, 'thankYouSubtitle')}
           </p>
         </div>
@@ -394,25 +394,24 @@ function InterviewChat({ session, language, setLanguage, apiKey, provider, model
   const pct = progress.completionPercent || Math.round((progress.currentQuestion / Math.max(progress.totalQuestions, progress.currentQuestion)) * 100);
 
   return (
-    <div dir={rtl ? 'rtl' : 'ltr'} className="min-h-screen flex flex-col bg-white dark:bg-surface-950">
+    <div dir={rtl ? 'rtl' : 'ltr'} className="min-h-screen flex flex-col bg-background animate-fade-in">
       {/* Header */}
-      <header className="border-b border-surface-100 dark:border-surface-800 px-4 py-3">
+      <header className="px-6 py-4">
         <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="w-6 h-6 rounded-md bg-primary-600 flex items-center justify-center flex-shrink-0">
-              <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+            <span className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
+              <svg className="w-3.5 h-3.5 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
               </svg>
             </span>
-            <span className="text-sm font-semibold text-surface-900 dark:text-white">{t(language, 'interview')}</span>
+            <span className="text-sm font-semibold text-foreground">{t(language, 'interview')}</span>
           </div>
           <div className="flex items-center gap-3 flex-shrink-0">
-            {/* Language switcher */}
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
               dir="ltr"
-              className="text-xs bg-transparent border border-surface-200 dark:border-surface-700 rounded-lg px-2 py-1 text-surface-600 dark:text-surface-300 focus:outline-none focus:border-primary-500 cursor-pointer"
+              className="text-xs bg-muted/40 hover:bg-muted rounded-lg px-2.5 py-1.5 text-foreground border-0 focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer transition-colors"
               aria-label="Change language"
             >
               {LANGUAGES.map((lang) => (
@@ -421,12 +420,12 @@ function InterviewChat({ session, language, setLanguage, apiKey, provider, model
                 </option>
               ))}
             </select>
-            <span className="text-xs text-surface-400 tabular-nums">{pct}%</span>
+            <span className="text-xs text-muted-foreground tabular-nums">{pct}%</span>
           </div>
         </div>
-        <div className="max-w-2xl mx-auto mt-2 h-1 rounded-full bg-surface-100 dark:bg-surface-800">
+        <div className="max-w-2xl mx-auto mt-3 h-1 rounded-full bg-muted/60 overflow-hidden">
           <div
-            className="h-1 rounded-full bg-primary-600 transition-all duration-500"
+            className="h-1 rounded-full bg-primary transition-all duration-500"
             style={{ width: `${Math.min(pct, 100)}%` }}
           />
         </div>
@@ -441,12 +440,12 @@ function InterviewChat({ session, language, setLanguage, apiKey, provider, model
             const display = isError ? m.content.replace('__ERROR__', '') : m.content;
             if (isError) {
               return (
-                <div key={m.id} className="flex justify-start">
-                  <div className="max-w-[85%] rounded-2xl px-4 py-3 bg-red-50 text-red-700 border border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800">
+                <div key={m.id} className="flex justify-start animate-fade-in">
+                  <div className="max-w-[85%] rounded-2xl px-4 py-3 bg-destructive/10 text-destructive">
                     <p className="text-sm">{display}</p>
                     <button
                       onClick={() => sendAiMessage()}
-                      className="mt-2 text-xs font-medium px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 dark:bg-red-900/40 dark:hover:bg-red-900/60"
+                      className="mt-2 text-xs font-medium px-3 py-1.5 rounded-lg bg-destructive/20 hover:bg-destructive/30 transition-colors"
                     >
                       {t(language, 'retry')}
                     </button>
@@ -455,12 +454,12 @@ function InterviewChat({ session, language, setLanguage, apiKey, provider, model
               );
             }
             return (
-              <div key={m.id} className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
+              <div key={m.id} className={`flex ${isUser ? 'justify-end' : 'justify-start'} animate-fade-in`}>
                 <div
                   className={`max-w-[85%] rounded-2xl px-4 py-3 ${
                     isUser
-                      ? 'bg-primary-600 text-white'
-                      : 'bg-surface-50 dark:bg-surface-900 text-surface-900 dark:text-surface-100 border border-surface-100 dark:border-surface-800'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted/60 text-foreground'
                   }`}
                 >
                   <p className="whitespace-pre-wrap text-sm leading-relaxed">{display}</p>
@@ -470,12 +469,12 @@ function InterviewChat({ session, language, setLanguage, apiKey, provider, model
           })}
 
           {isStreaming && messages[messages.length - 1]?.content === '' && (
-            <div className="flex justify-start">
-              <div className="bg-surface-50 dark:bg-surface-900 border border-surface-100 dark:border-surface-800 rounded-2xl px-4 py-3">
+            <div className="flex justify-start animate-fade-in">
+              <div className="bg-muted/60 rounded-2xl px-4 py-3">
                 <div className="flex gap-1">
-                  <span className="h-2 w-2 rounded-full bg-surface-400 animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <span className="h-2 w-2 rounded-full bg-surface-400 animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <span className="h-2 w-2 rounded-full bg-surface-400 animate-bounce" style={{ animationDelay: '300ms' }} />
+                  <span className="h-2 w-2 rounded-full bg-muted-foreground animate-bounce" style={{ animationDelay: '0ms' }} />
+                  <span className="h-2 w-2 rounded-full bg-muted-foreground animate-bounce" style={{ animationDelay: '150ms' }} />
+                  <span className="h-2 w-2 rounded-full bg-muted-foreground animate-bounce" style={{ animationDelay: '300ms' }} />
                 </div>
               </div>
             </div>
@@ -486,10 +485,10 @@ function InterviewChat({ session, language, setLanguage, apiKey, provider, model
       </div>
 
       {/* Input */}
-      <div className="border-t border-surface-100 dark:border-surface-800 px-4 py-3">
+      <div className="px-4 py-4">
         <div className="max-w-2xl mx-auto">
           {voiceError && (
-            <div className="mb-2 px-3 py-1.5 text-[12px] text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+            <div className="mb-2 px-3 py-1.5 text-[12px] text-destructive bg-destructive/10 rounded-lg">
               {voiceError}
             </div>
           )}
@@ -517,15 +516,9 @@ function InterviewChat({ session, language, setLanguage, apiKey, provider, model
                     : t(language, 'typeAnswer')
                 }
                 disabled={disabled || hasError || isListening || isTranscribing}
-                className={`w-full rounded-xl border bg-surface-50 dark:bg-surface-900 py-3 text-sm text-surface-900 dark:text-white placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:opacity-60 transition-colors ${
+                className={`w-full rounded-xl bg-muted/60 hover:bg-muted focus:bg-muted py-3 text-sm text-foreground placeholder:text-muted-foreground border-0 focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-60 transition-colors ${
                   rtl ? 'pr-4 pl-12 text-right' : 'pl-4 pr-12 text-left'
-                } ${
-                  isListening
-                    ? 'border-red-400 ring-2 ring-red-200 dark:ring-red-900/40'
-                    : isTranscribing
-                    ? 'border-blue-400 ring-2 ring-blue-200 dark:ring-blue-900/40'
-                    : 'border-surface-200 dark:border-surface-700'
-                }`}
+                } ${isListening ? 'ring-2 ring-destructive' : ''}`}
               />
               {voiceSupported && (
                 <button
@@ -534,15 +527,15 @@ function InterviewChat({ session, language, setLanguage, apiKey, provider, model
                     else startListening((text) => setInputText(text), inputText);
                   }}
                   disabled={disabled || hasError || isTranscribing}
-                  className={`absolute ${rtl ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 disabled:opacity-30 ${
-                    isListening ? 'text-red-500' : isTranscribing ? 'text-blue-500' : 'text-surface-400 hover:text-surface-600'
+                  className={`absolute ${rtl ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 disabled:opacity-30 transition-colors ${
+                    isListening ? 'text-destructive' : isTranscribing ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
                   }`}
                   title={isListening ? t(language, 'stopRecording') : t(language, 'startVoice')}
                   type="button"
                 >
                   {isListening ? (
                     <span className="relative flex h-5 w-5 items-center justify-center">
-                      <span className="absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75 animate-ping" />
+                      <span className="absolute inline-flex h-full w-full rounded-full bg-destructive/40 animate-ping" />
                       <svg className="relative w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M12 14a3 3 0 003-3V5a3 3 0 10-6 0v6a3 3 0 003 3z" />
                         <path d="M19 11a1 1 0 10-2 0 5 5 0 01-10 0 1 1 0 10-2 0 7 7 0 006 6.93V20H8a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07A7 7 0 0019 11z" />
@@ -565,7 +558,7 @@ function InterviewChat({ session, language, setLanguage, apiKey, provider, model
             <button
               onClick={() => handleSend(inputText)}
               disabled={disabled || hasError || !inputText.trim()}
-              className="rounded-xl px-4 py-3 bg-primary-600 hover:bg-primary-700 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="rounded-xl px-4 py-3 bg-primary hover:bg-primary/90 text-primary-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
@@ -573,11 +566,11 @@ function InterviewChat({ session, language, setLanguage, apiKey, provider, model
             </button>
           </div>
           {messages.length >= 2 && !hasError && (
-            <div className="flex justify-center mt-2">
+            <div className="flex justify-center mt-3">
               <button
                 onClick={handleFinish}
                 disabled={disabled}
-                className="text-[12px] text-surface-400 hover:text-surface-700 dark:hover:text-surface-300 disabled:opacity-40 transition-colors"
+                className="text-[12px] text-muted-foreground hover:text-foreground disabled:opacity-40 transition-colors"
               >
                 {t(language, 'finishInterview')}
               </button>
