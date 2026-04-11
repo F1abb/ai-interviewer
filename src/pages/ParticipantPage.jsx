@@ -34,7 +34,7 @@ export default function ParticipantPage() {
       ? activeSession
       : sessionsStore.getSession(sessionId);
 
-  const [step, setStep] = useState('language'); // 'language' | 'consent' | 'interview'
+  const [step, setStep] = useState('landing'); // 'landing' | 'interview'
   const [selectedLanguage, setSelectedLanguage] = useState('en');
 
   // Apply dir to <html> so scrollbars and native widgets follow the writing direction
@@ -61,23 +61,12 @@ export default function ParticipantPage() {
     );
   }
 
-  if (step === 'language') {
+  if (step === 'landing') {
     return (
-      <LanguageSelect
-        session={session}
-        selectedLanguage={selectedLanguage}
-        setSelectedLanguage={setSelectedLanguage}
-        onContinue={() => setStep('consent')}
-      />
-    );
-  }
-
-  if (step === 'consent') {
-    return (
-      <ConsentScreen
+      <LandingScreen
         language={selectedLanguage}
+        setLanguage={setSelectedLanguage}
         onStart={() => setStep('interview')}
-        onBack={() => setStep('language')}
       />
     );
   }
@@ -97,145 +86,83 @@ export default function ParticipantPage() {
 
 /* ─────────────────────────────────────────── */
 
-function LanguageSelect({ selectedLanguage, setSelectedLanguage, onContinue }) {
-  const rtl = isRtl(selectedLanguage);
-  return (
-    <div dir={rtl ? 'rtl' : 'ltr'} className="min-h-screen flex items-center justify-center bg-white dark:bg-surface-950 p-6">
-      <div className="w-full max-w-md">
-        <div className="flex items-center justify-center gap-2.5 mb-10" dir="ltr">
-          <span className="w-9 h-9 rounded-xl bg-primary-600 flex items-center justify-center">
-            <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-            </svg>
-          </span>
-          <span className="text-lg font-semibold tracking-tight text-surface-900 dark:text-white">
-            Insightful
-          </span>
-        </div>
-
-        <div className="text-center mb-8">
-          <h1 className="text-2xl font-semibold text-surface-900 dark:text-white tracking-tight">
-            {t(selectedLanguage, 'chooseLanguage')}
-          </h1>
-          <p className="mt-2 text-sm text-surface-500 dark:text-surface-400">
-            {t(selectedLanguage, 'chooseLanguageSubtitle')}
-          </p>
-        </div>
-
-        <div className="space-y-2 mb-6">
-          {LANGUAGES.map((lang) => (
-            <button
-              key={lang.code}
-              onClick={() => setSelectedLanguage(lang.code)}
-              dir={isRtl(lang.code) ? 'rtl' : 'ltr'}
-              className={`w-full flex items-center justify-between px-4 py-3 rounded-xl border transition-all text-sm ${
-                selectedLanguage === lang.code
-                  ? 'border-primary-500 bg-primary-50 text-primary-700 dark:bg-primary-900/15 dark:border-primary-400 dark:text-primary-300 ring-1 ring-primary-500/20'
-                  : 'border-surface-200 dark:border-surface-700 text-surface-700 dark:text-surface-300 hover:border-surface-300 dark:hover:border-surface-600'
-              }`}
-            >
-              <span className="font-medium">{lang.native || lang.label}</span>
-              <span className="text-[11px] text-surface-400">{lang.label}</span>
-            </button>
-          ))}
-        </div>
-
-        <button
-          onClick={onContinue}
-          className="w-full py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-medium text-sm transition-colors"
-        >
-          {t(selectedLanguage, 'continue')}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/* ─────────────────────────────────────────── */
-
-function ConsentScreen({ language, onStart, onBack }) {
+function LandingScreen({ language, setLanguage, onStart }) {
   const rtl = isRtl(language);
-  const langLabel = LANGUAGES.find((l) => l.code === language)?.label || 'English';
 
   return (
-    <div dir={rtl ? 'rtl' : 'ltr'} className="min-h-screen flex items-center justify-center bg-white dark:bg-surface-950 p-6">
-      <div className="w-full max-w-md">
-        <div className="flex items-center justify-center gap-2.5 mb-10" dir="ltr">
-          <span className="w-9 h-9 rounded-xl bg-primary-600 flex items-center justify-center">
-            <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+    <div dir={rtl ? 'rtl' : 'ltr'} className="min-h-screen flex flex-col bg-white dark:bg-surface-950">
+      {/* Top bar: logo in corner, language selector in the opposite corner */}
+      <header className="flex items-center justify-between px-5 py-4">
+        <div className="flex items-center gap-2" dir="ltr">
+          <span className="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center">
+            <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
             </svg>
           </span>
-          <span className="text-lg font-semibold tracking-tight text-surface-900 dark:text-white">
+          <span className="text-sm font-semibold tracking-tight text-surface-900 dark:text-white">
             Insightful
           </span>
         </div>
 
-        <div className="text-center mb-8">
+        <select
+          value={language}
+          onChange={(e) => setLanguage(e.target.value)}
+          dir="ltr"
+          className="text-xs bg-transparent border border-surface-200 dark:border-surface-700 rounded-lg px-2.5 py-1.5 text-surface-600 dark:text-surface-300 focus:outline-none focus:border-primary-500 cursor-pointer"
+          aria-label={t(language, 'changeLanguage')}
+        >
+          {LANGUAGES.map((lang) => (
+            <option key={lang.code} value={lang.code}>
+              {lang.native || lang.label}
+            </option>
+          ))}
+        </select>
+      </header>
+
+      {/* Centered content */}
+      <div className="flex-1 flex items-center justify-center px-6 pb-12">
+        <div className="w-full max-w-md text-center">
           <h1 className="text-2xl font-semibold text-surface-900 dark:text-white tracking-tight">
             {t(language, 'beforeWeStart')}
           </h1>
           <p className="mt-2 text-sm text-surface-500 dark:text-surface-400">
             {t(language, 'consentSubtitle')}
           </p>
-        </div>
 
-        <div className="space-y-4 mb-8">
-          <Point
-            icon={
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-              </svg>
-            }
-            title={t(language, 'pointResearchTitle')}
-            body={t(language, 'pointResearchBody')}
-          />
-          <Point
-            icon={
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-            }
-            title={t(language, 'pointUsersTitle')}
-            body={t(language, 'pointUsersBody')}
-          />
-          <Point
-            icon={
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-            }
-            title={t(language, 'pointDataTitle')}
-            body={t(language, 'pointDataBody')}
-          />
-        </div>
+          <div className={`mt-8 space-y-3 ${rtl ? 'text-right' : 'text-left'}`}>
+            <LandingPoint
+              title={t(language, 'pointResearchTitle')}
+              body={t(language, 'pointResearchBody')}
+            />
+            <LandingPoint
+              title={t(language, 'pointUsersTitle')}
+              body={t(language, 'pointUsersBody')}
+            />
+            <LandingPoint
+              title={t(language, 'pointDataTitle')}
+              body={t(language, 'pointDataBody')}
+            />
+          </div>
 
-        <button
-          onClick={onStart}
-          className="w-full py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-medium text-sm transition-colors"
-        >
-          {t(language, 'startInterview')}
-        </button>
-        <button
-          onClick={onBack}
-          className="w-full mt-2 py-2.5 text-[13px] text-surface-500 dark:text-surface-400 hover:text-surface-700 dark:hover:text-surface-300 transition-colors"
-        >
-          {rtl ? '→' : '←'} {t(language, 'changeLanguage')} ({langLabel})
-        </button>
+          <button
+            onClick={onStart}
+            className="mt-8 w-full py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-medium text-sm transition-colors"
+          >
+            {t(language, 'startInterview')}
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-function Point({ icon, title, body }) {
+function LandingPoint({ title, body }) {
   return (
-    <div className="flex gap-3">
-      <span className="flex-shrink-0 w-7 h-7 rounded-full bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 flex items-center justify-center">
-        {icon}
-      </span>
-      <div>
+    <div className="flex gap-3 items-start">
+      <span className="flex-shrink-0 mt-1.5 w-1.5 h-1.5 rounded-full bg-primary-500" />
+      <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-surface-900 dark:text-white">{title}</p>
-        <p className="mt-0.5 text-[13px] text-surface-500 dark:text-surface-400">{body}</p>
+        <p className="mt-0.5 text-[13px] text-surface-500 dark:text-surface-400 leading-relaxed">{body}</p>
       </div>
     </div>
   );
