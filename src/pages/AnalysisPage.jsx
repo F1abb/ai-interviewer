@@ -375,7 +375,7 @@ export default function AnalysisPage() {
             {completedSessions.map((s, i) => (
               <label
                 key={s.id}
-                className={`flex items-center gap-3 rounded-xl px-3 py-2 cursor-pointer transition-colors ${
+                className={`flex items-center gap-3 rounded-xl p-4 cursor-pointer transition-colors ${
                   selectedSessionIds.includes(s.id)
                     ? 'bg-primary/10'
                     : 'hover:bg-muted/60'
