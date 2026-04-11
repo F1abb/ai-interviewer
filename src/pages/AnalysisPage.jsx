@@ -371,11 +371,11 @@ export default function AnalysisPage() {
  Select All
  </label>
  </div>
-          <div className="space-y-1 max-h-72 overflow-y-auto">
+          <div className="space-y-0.5 max-h-72 overflow-y-auto">
             {completedSessions.map((s, i) => (
               <label
                 key={s.id}
-                className={`flex items-center gap-3 rounded-xl p-3 cursor-pointer transition-colors ${
+                className={`flex items-center gap-3 rounded-xl px-3 py-2 cursor-pointer transition-colors ${
                   selectedSessionIds.includes(s.id)
                     ? 'bg-primary/10'
                     : 'hover:bg-muted/60'
