@@ -31,11 +31,11 @@ function ConfidenceBar({ value }) {
 }
 
 function SectionHeading({ children }) {
- return (
- <h2 className="text-xl font-bold text-foreground mb-4">
- {children}
- </h2>
- );
+  return (
+    <h2 className="text-sm font-semibold text-foreground mb-3">
+      {children}
+    </h2>
+  );
 }
 
 function ExpandableQuotes({ quotes }) {
@@ -209,36 +209,39 @@ export default function SummaryPage() {
  })
  : 'Unknown date';
 
- return (
- <div className="flex-1 overflow-y-auto">
- <div className="max-w-5xl mx-auto p-6 pb-12 space-y-10">
- {/* ── Header ── */}
- <div>
- <button
- onClick={() => navigate('/')}
- className="text-sm text-primary hover:underline mb-4 inline-block"
- >
- &larr; Back to sessions
- </button>
- <h1 className="text-2xl font-bold text-foreground">
- Interview Summary
- </h1>
- <div className="mt-2 flex flex-wrap gap-3 text-sm text-muted-foreground">
- <span>{sessionDate}</span>
- {session.config?.interviewType && (
- <>
- <span className="text-muted-foreground/50">|</span>
- <span className="capitalize">{session.config.interviewType}</span>
- </>
- )}
- {session.config?.researchGoal && (
- <>
- <span className="text-muted-foreground/50">|</span>
- <span className="truncate max-w-md">{session.config.researchGoal}</span>
- </>
- )}
- </div>
- </div>
+  return (
+    <div className="flex-1 overflow-y-auto animate-fade-in">
+      <div className="max-w-5xl mx-auto px-6 py-10 pb-16 space-y-10">
+        {/* ── Header ── */}
+        <div>
+          <button
+            onClick={() => navigate('/dashboard')}
+            className="text-xs text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-1 transition-colors"
+          >
+            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            Back to dashboard
+          </button>
+          <h1 className="text-2xl font-semibold text-foreground tracking-tight">
+            Interview Summary
+          </h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-muted-foreground">
+            <span>{sessionDate}</span>
+            {session.config?.interviewType && (
+              <>
+                <span>•</span>
+                <span className="capitalize">{session.config.interviewType}</span>
+              </>
+            )}
+            {session.config?.researchGoal && (
+              <>
+                <span>•</span>
+                <span className="truncate max-w-md">{session.config.researchGoal}</span>
+              </>
+            )}
+          </div>
+        </div>
 
  {/* ── Research Notes (auto-captured during interview) ── */}
  {session.notes && session.notes.length > 0 && (

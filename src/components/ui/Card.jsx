@@ -5,8 +5,8 @@ const CardRoot = React.forwardRef(({ className, padding = true, ...props }, ref)
   <div
     ref={ref}
     className={cn(
-      'rounded-xl border bg-card text-card-foreground shadow-sm',
-      padding && 'p-6',
+      'rounded-2xl bg-muted/40 text-foreground hover:bg-muted/60 transition-colors',
+      padding && 'p-5',
       className
     )}
     {...props}

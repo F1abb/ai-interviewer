@@ -16,11 +16,11 @@ import { exportInsightsCsv, exportThemesCsv, exportQuestionBankCsv } from '../ut
 /* ── Shared helpers ── */
 
 function SectionHeading({ children }) {
- return (
- <h2 className="text-xl font-bold text-foreground mb-4">
- {children}
- </h2>
- );
+  return (
+    <h2 className="text-sm font-semibold text-foreground mb-3">
+      {children}
+    </h2>
+  );
 }
 
 function ConfidenceBar({ value }) {
@@ -327,9 +327,9 @@ export default function AnalysisPage() {
  <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
  </svg>
  </div>
- <h1 className="text-xl font-bold text-foreground">
- No completed interviews yet
- </h1>
+          <h1 className="text-xl font-semibold text-foreground tracking-tight">
+            No completed interviews yet
+          </h1>
  <p className="text-sm text-muted-foreground text-center max-w-md">
  Start an interview to begin analyzing. Once you have completed at least two interviews, you can run cross-interview analysis here.
  </p>
@@ -338,18 +338,18 @@ export default function AnalysisPage() {
  );
  }
 
- return (
- <div className="flex-1 overflow-y-auto">
- <div className="max-w-6xl mx-auto p-6 pb-12 space-y-10">
- {/* ── Header ── */}
- <div>
- <h1 className="text-2xl font-bold text-foreground">
- Cross-Interview Analysis
- </h1>
- <p className="mt-1 text-sm text-muted-foreground max-w-2xl">
- Select multiple completed interviews to discover cross-cutting themes, shared insights, outliers, and generate composite research artifacts.
- </p>
- </div>
+  return (
+    <div className="flex-1 overflow-y-auto animate-fade-in">
+      <div className="max-w-5xl mx-auto px-6 py-10 pb-16 space-y-10">
+        {/* ── Header ── */}
+        <div>
+          <h1 className="text-2xl font-semibold text-foreground tracking-tight">
+            Cross-Interview Analysis
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Discover cross-cutting themes and patterns across multiple interviews
+          </p>
+        </div>
 
  {/* ── Interview Selector ── */}
  <section>
@@ -371,16 +371,16 @@ export default function AnalysisPage() {
  Select All
  </label>
  </div>
- <div className="space-y-2 max-h-72 overflow-y-auto">
- {completedSessions.map((s, i) => (
- <label
- key={s.id}
- className={`flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition-colors ${
- selectedSessionIds.includes(s.id)
- ? 'bg-primary/10 ring-2 ring-primary'
- : ' '
- }`}
- >
+          <div className="space-y-1 max-h-72 overflow-y-auto">
+            {completedSessions.map((s, i) => (
+              <label
+                key={s.id}
+                className={`flex items-center gap-3 rounded-xl p-3 cursor-pointer transition-colors ${
+                  selectedSessionIds.includes(s.id)
+                    ? 'bg-primary/10'
+                    : 'hover:bg-muted/60'
+                }`}
+              >
  <input
  type="checkbox"
  checked={selectedSessionIds.includes(s.id)}
