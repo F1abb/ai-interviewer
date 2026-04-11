@@ -8,6 +8,7 @@ import { buildSystemPrompt } from '../services/promptBuilder';
 import { parseMetadataFromResponse, extractTagsFromText } from '../services/tagger';
 import useVoiceInput from '../hooks/useVoiceInput';
 import { LANGUAGES, isRtl } from '../utils/constants';
+import { t } from '../utils/translations';
 
 /**
  * Dedicated participant page.
@@ -47,13 +48,13 @@ export default function ParticipantPage() {
 
   if (!session) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-surface-950 p-6">
+      <div dir={isRtl(selectedLanguage) ? 'rtl' : 'ltr'} className="min-h-screen flex items-center justify-center bg-white dark:bg-surface-950 p-6">
         <div className="max-w-md text-center">
           <h1 className="text-xl font-semibold text-surface-900 dark:text-white">
-            Interview not found
+            {t(selectedLanguage, 'notFoundTitle')}
           </h1>
           <p className="mt-2 text-sm text-surface-500 dark:text-surface-400">
-            This interview link is invalid or has been removed. Please contact the researcher.
+            {t(selectedLanguage, 'notFoundBody')}
           </p>
         </div>
       </div>
@@ -97,10 +98,11 @@ export default function ParticipantPage() {
 /* ─────────────────────────────────────────── */
 
 function LanguageSelect({ selectedLanguage, setSelectedLanguage, onContinue }) {
+  const rtl = isRtl(selectedLanguage);
   return (
-    <div className="min-h-screen flex items-center justify-center bg-white dark:bg-surface-950 p-6">
+    <div dir={rtl ? 'rtl' : 'ltr'} className="min-h-screen flex items-center justify-center bg-white dark:bg-surface-950 p-6">
       <div className="w-full max-w-md">
-        <div className="flex items-center justify-center gap-2.5 mb-10">
+        <div className="flex items-center justify-center gap-2.5 mb-10" dir="ltr">
           <span className="w-9 h-9 rounded-xl bg-primary-600 flex items-center justify-center">
             <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
@@ -113,10 +115,10 @@ function LanguageSelect({ selectedLanguage, setSelectedLanguage, onContinue }) {
 
         <div className="text-center mb-8">
           <h1 className="text-2xl font-semibold text-surface-900 dark:text-white tracking-tight">
-            Choose your language
+            {t(selectedLanguage, 'chooseLanguage')}
           </h1>
           <p className="mt-2 text-sm text-surface-500 dark:text-surface-400">
-            Select the language you&apos;re most comfortable with
+            {t(selectedLanguage, 'chooseLanguageSubtitle')}
           </p>
         </div>
 
@@ -142,7 +144,7 @@ function LanguageSelect({ selectedLanguage, setSelectedLanguage, onContinue }) {
           onClick={onContinue}
           className="w-full py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-medium text-sm transition-colors"
         >
-          Continue
+          {t(selectedLanguage, 'continue')}
         </button>
       </div>
     </div>
@@ -152,12 +154,13 @@ function LanguageSelect({ selectedLanguage, setSelectedLanguage, onContinue }) {
 /* ─────────────────────────────────────────── */
 
 function ConsentScreen({ language, onStart, onBack }) {
+  const rtl = isRtl(language);
   const langLabel = LANGUAGES.find((l) => l.code === language)?.label || 'English';
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-white dark:bg-surface-950 p-6">
+    <div dir={rtl ? 'rtl' : 'ltr'} className="min-h-screen flex items-center justify-center bg-white dark:bg-surface-950 p-6">
       <div className="w-full max-w-md">
-        <div className="flex items-center justify-center gap-2.5 mb-10">
+        <div className="flex items-center justify-center gap-2.5 mb-10" dir="ltr">
           <span className="w-9 h-9 rounded-xl bg-primary-600 flex items-center justify-center">
             <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
@@ -170,10 +173,10 @@ function ConsentScreen({ language, onStart, onBack }) {
 
         <div className="text-center mb-8">
           <h1 className="text-2xl font-semibold text-surface-900 dark:text-white tracking-tight">
-            Before we start
+            {t(language, 'beforeWeStart')}
           </h1>
           <p className="mt-2 text-sm text-surface-500 dark:text-surface-400">
-            A quick note about this conversation
+            {t(language, 'consentSubtitle')}
           </p>
         </div>
 
@@ -184,8 +187,8 @@ function ConsentScreen({ language, onStart, onBack }) {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
               </svg>
             }
-            title="This is a user research interview"
-            body="An AI will ask you a few questions about your experience."
+            title={t(language, 'pointResearchTitle')}
+            body={t(language, 'pointResearchBody')}
           />
           <Point
             icon={
@@ -193,8 +196,8 @@ function ConsentScreen({ language, onStart, onBack }) {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
             }
-            title="For users of the product or service"
-            body="Share what you actually do — there are no wrong answers."
+            title={t(language, 'pointUsersTitle')}
+            body={t(language, 'pointUsersBody')}
           />
           <Point
             icon={
@@ -202,8 +205,8 @@ function ConsentScreen({ language, onStart, onBack }) {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
               </svg>
             }
-            title="Your responses will be collected for research"
-            body="The researcher will use your answers to improve the product."
+            title={t(language, 'pointDataTitle')}
+            body={t(language, 'pointDataBody')}
           />
         </div>
 
@@ -211,13 +214,13 @@ function ConsentScreen({ language, onStart, onBack }) {
           onClick={onStart}
           className="w-full py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-medium text-sm transition-colors"
         >
-          Start interview
+          {t(language, 'startInterview')}
         </button>
         <button
           onClick={onBack}
           className="w-full mt-2 py-2.5 text-[13px] text-surface-500 dark:text-surface-400 hover:text-surface-700 dark:hover:text-surface-300 transition-colors"
         >
-          ← Change language ({langLabel})
+          {rtl ? '→' : '←'} {t(language, 'changeLanguage')} ({langLabel})
         </button>
       </div>
     </div>
@@ -422,7 +425,7 @@ function InterviewChat({ session, language, setLanguage, apiKey, provider, model
 
   if (done) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-surface-950 p-6">
+      <div dir={rtl ? 'rtl' : 'ltr'} className="min-h-screen flex items-center justify-center bg-white dark:bg-surface-950 p-6">
         <div className="w-full max-w-md text-center">
           <div className="w-14 h-14 mx-auto mb-5 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
             <svg className="w-7 h-7 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -430,10 +433,10 @@ function InterviewChat({ session, language, setLanguage, apiKey, provider, model
             </svg>
           </div>
           <h1 className="text-2xl font-semibold text-surface-900 dark:text-white tracking-tight">
-            Thank you!
+            {t(language, 'thankYou')}
           </h1>
           <p className="mt-2 text-sm text-surface-500 dark:text-surface-400">
-            Your answers have been submitted. You can now close this window.
+            {t(language, 'thankYouSubtitle')}
           </p>
         </div>
       </div>
@@ -455,7 +458,7 @@ function InterviewChat({ session, language, setLanguage, apiKey, provider, model
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
               </svg>
             </span>
-            <span className="text-sm font-semibold text-surface-900 dark:text-white">Interview</span>
+            <span className="text-sm font-semibold text-surface-900 dark:text-white">{t(language, 'interview')}</span>
           </div>
           <div className="flex items-center gap-3 flex-shrink-0">
             {/* Language switcher */}
@@ -499,7 +502,7 @@ function InterviewChat({ session, language, setLanguage, apiKey, provider, model
                       onClick={() => sendAiMessage()}
                       className="mt-2 text-xs font-medium px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 dark:bg-red-900/40 dark:hover:bg-red-900/60"
                     >
-                      Retry
+                      {t(language, 'retry')}
                     </button>
                   </div>
                 </div>
@@ -558,14 +561,14 @@ function InterviewChat({ session, language, setLanguage, apiKey, provider, model
                 }}
                 placeholder={
                   disabled
-                    ? 'Please wait...'
+                    ? t(language, 'pleaseWait')
                     : hasError
-                    ? 'Click retry above'
+                    ? t(language, 'clickRetry')
                     : isListening
-                    ? 'Recording... click mic to stop'
+                    ? t(language, 'recording')
                     : isTranscribing
-                    ? 'Transcribing audio...'
-                    : 'Type your answer...'
+                    ? t(language, 'transcribing')
+                    : t(language, 'typeAnswer')
                 }
                 disabled={disabled || hasError || isListening || isTranscribing}
                 className={`w-full rounded-xl border bg-surface-50 dark:bg-surface-900 py-3 text-sm text-surface-900 dark:text-white placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:opacity-60 transition-colors ${
@@ -588,7 +591,7 @@ function InterviewChat({ session, language, setLanguage, apiKey, provider, model
                   className={`absolute ${rtl ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 disabled:opacity-30 ${
                     isListening ? 'text-red-500' : isTranscribing ? 'text-blue-500' : 'text-surface-400 hover:text-surface-600'
                   }`}
-                  title={isListening ? 'Stop recording' : 'Voice input'}
+                  title={isListening ? t(language, 'stopRecording') : t(language, 'startVoice')}
                   type="button"
                 >
                   {isListening ? (
@@ -630,7 +633,7 @@ function InterviewChat({ session, language, setLanguage, apiKey, provider, model
                 disabled={disabled}
                 className="text-[12px] text-surface-400 hover:text-surface-700 dark:hover:text-surface-300 disabled:opacity-40 transition-colors"
               >
-                Finish interview
+                {t(language, 'finishInterview')}
               </button>
             </div>
           )}

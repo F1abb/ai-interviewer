@@ -94,13 +94,5 @@ export function isRtl(code) {
 
 export const LANGUAGES = [
   { code: 'en', label: 'English', native: 'English' },
-  { code: 'es', label: 'Spanish', native: 'Español' },
-  { code: 'fr', label: 'French', native: 'Français' },
-  { code: 'de', label: 'German', native: 'Deutsch' },
   { code: 'ar', label: 'Arabic', native: 'العربية' },
-  { code: 'zh', label: 'Chinese', native: '中文' },
-  { code: 'ja', label: 'Japanese', native: '日本語' },
-  { code: 'pt', label: 'Portuguese', native: 'Português' },
-  { code: 'hi', label: 'Hindi', native: 'हिन्दी' },
-  { code: 'he', label: 'Hebrew', native: 'עברית' },
 ];
