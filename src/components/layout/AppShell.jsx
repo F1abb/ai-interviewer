@@ -8,10 +8,10 @@ export default function AppShell() {
   useTheme();
 
   return (
-    <div className="flex h-screen overflow-hidden bg-white dark:bg-surface-950">
+    <div className="flex h-screen overflow-hidden bg-surface-50 dark:bg-surface-950">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 lg:p-3 lg:pl-0">
         <header className="lg:hidden flex items-center gap-3 px-4 h-12 border-b border-surface-100 dark:border-surface-800 bg-white dark:bg-surface-950">
           <button
             onClick={() => setSidebarOpen(true)}
@@ -24,7 +24,7 @@ export default function AppShell() {
           <span className="text-sm font-semibold text-surface-900 dark:text-white">Insightful</span>
         </header>
 
-        <main className="flex-1 min-h-0 flex flex-col">
+        <main className="flex-1 min-h-0 flex flex-col bg-white dark:bg-surface-900 lg:border lg:border-surface-200 lg:dark:border-surface-800 lg:rounded-2xl lg:shadow-sm overflow-hidden">
           <Outlet />
         </main>
       </div>
