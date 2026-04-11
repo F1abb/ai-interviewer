@@ -168,6 +168,9 @@ code, pre, .font-mono {
   position: relative;
   overflow: hidden;
   opacity: 0.92;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .logo-mark::before {
   content: "";
@@ -182,6 +185,11 @@ code, pre, .font-mono {
   inset: 0;
   background: linear-gradient(135deg, transparent 50%, rgba(15, 23, 42, 0.06) 100%);
   pointer-events: none;
+}
+.logo-mark > svg {
+  position: relative;
+  z-index: 1;
+  color: #fff;
 }
 
 /* Animations */
