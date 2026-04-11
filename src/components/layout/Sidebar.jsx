@@ -90,10 +90,10 @@ export default function Sidebar({ isOpen, onClose }) {
                       to={`/summary/${s.id}`}
                       onClick={onClose}
                       className={({ isActive }) =>
-                        `flex items-center gap-2.5 px-3 py-2 pr-8 rounded-lg text-[13px] transition-colors ${
+                        `flex items-center gap-2.5 px-3 py-2 pr-8 rounded-lg text-[13px] transition-all duration-200 ${
                           isActive
-                            ? 'bg-white dark:bg-surface-800 text-surface-900 dark:text-white shadow-sm border border-surface-200 dark:border-surface-700'
-                            : 'text-surface-500 dark:text-surface-500 hover:text-surface-900 hover:bg-white/60 dark:hover:text-white dark:hover:bg-surface-800/60'
+                            ? 'bg-muted text-foreground'
+                            : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                         }`
                       }
                     >
@@ -121,23 +121,23 @@ export default function Sidebar({ isOpen, onClose }) {
         {/* Footer */}
         <div className="p-3 space-y-2">
           {user && (
-            <div className="flex items-center justify-between px-2 py-2 rounded-xl bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-800 shadow-sm">
+            <div className="flex items-center justify-between px-2 py-2 rounded-lg hover:bg-muted/50 transition-colors">
               <div className="flex items-center gap-2 min-w-0 px-1">
-                <span className="w-7 h-7 rounded-full bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300 text-[11px] font-semibold flex items-center justify-center flex-shrink-0">
+                <span className="w-7 h-7 rounded-full bg-primary text-primary-foreground text-[11px] font-semibold flex items-center justify-center flex-shrink-0">
                   {(user.name || user.email).charAt(0).toUpperCase()}
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[12px] font-medium text-surface-900 dark:text-white truncate">
+                  <p className="text-[12px] font-medium text-foreground truncate">
                     {user.name}
                   </p>
-                  <p className="text-[10px] text-surface-400 dark:text-surface-500 truncate">
+                  <p className="text-[10px] text-muted-foreground truncate">
                     {user.email}
                   </p>
                 </div>
               </div>
               <button
                 onClick={handleLogout}
-                className="flex-shrink-0 p-1.5 rounded-md text-surface-400 hover:text-red-500 dark:hover:text-red-400 hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors"
+                className="flex-shrink-0 p-1.5 rounded-md text-muted-foreground hover:text-destructive transition-colors"
                 title="Sign out"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -161,14 +161,14 @@ function NavItem({ to, label, icon, onClose }) {
       to={to}
       onClick={onClose}
       className={({ isActive }) =>
-        `flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors ${
+        `flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-all duration-200 ${
           isActive
-            ? 'bg-white dark:bg-surface-800 text-surface-900 dark:text-white shadow-sm border border-surface-200 dark:border-surface-700'
-            : 'text-surface-500 dark:text-surface-400 hover:text-surface-900 hover:bg-white/60 dark:hover:text-white dark:hover:bg-surface-800/60'
+            ? 'bg-muted text-foreground'
+            : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
         }`
       }
     >
-      <span className="flex-shrink-0">{icon}</span>
+      <span className="flex-shrink-0 transition-transform duration-200 group-hover:scale-110">{icon}</span>
       <span>{label}</span>
     </NavLink>
   );
