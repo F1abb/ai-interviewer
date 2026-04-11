@@ -87,14 +87,20 @@ Tag categories: pain_point, goal, behavior, emotion, motivation, feature_request
 
 IMPORTANT: Always include the ---JSON--- metadata block. The tags should reflect the user's PREVIOUS answer, not your question.`;
 
+export const RTL_LANGUAGES = ['ar', 'he', 'fa', 'ur'];
+export function isRtl(code) {
+  return RTL_LANGUAGES.includes(code);
+}
+
 export const LANGUAGES = [
-  { code: 'en', label: 'English' },
-  { code: 'es', label: 'Spanish' },
-  { code: 'fr', label: 'French' },
-  { code: 'de', label: 'German' },
-  { code: 'ar', label: 'Arabic' },
-  { code: 'zh', label: 'Chinese' },
-  { code: 'ja', label: 'Japanese' },
-  { code: 'pt', label: 'Portuguese' },
-  { code: 'hi', label: 'Hindi' },
+  { code: 'en', label: 'English', native: 'English' },
+  { code: 'es', label: 'Spanish', native: 'Español' },
+  { code: 'fr', label: 'French', native: 'Français' },
+  { code: 'de', label: 'German', native: 'Deutsch' },
+  { code: 'ar', label: 'Arabic', native: 'العربية' },
+  { code: 'zh', label: 'Chinese', native: '中文' },
+  { code: 'ja', label: 'Japanese', native: '日本語' },
+  { code: 'pt', label: 'Portuguese', native: 'Português' },
+  { code: 'hi', label: 'Hindi', native: 'हिन्दी' },
+  { code: 'he', label: 'Hebrew', native: 'עברית' },
 ];

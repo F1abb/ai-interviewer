@@ -7,7 +7,7 @@ import { initGemini, streamInterview, categorizeError } from '../services/gemini
 import { buildSystemPrompt } from '../services/promptBuilder';
 import { parseMetadataFromResponse, extractTagsFromText } from '../services/tagger';
 import useVoiceInput from '../hooks/useVoiceInput';
-import { LANGUAGES } from '../utils/constants';
+import { LANGUAGES, isRtl } from '../utils/constants';
 
 /**
  * Dedicated participant page.
@@ -35,6 +35,15 @@ export default function ParticipantPage() {
 
   const [step, setStep] = useState('language'); // 'language' | 'consent' | 'interview'
   const [selectedLanguage, setSelectedLanguage] = useState('en');
+
+  // Apply dir to <html> so scrollbars and native widgets follow the writing direction
+  useEffect(() => {
+    const dir = isRtl(selectedLanguage) ? 'rtl' : 'ltr';
+    document.documentElement.dir = dir;
+    return () => {
+      document.documentElement.dir = 'ltr';
+    };
+  }, [selectedLanguage]);
 
   if (!session) {
     return (
@@ -76,6 +85,7 @@ export default function ParticipantPage() {
     <InterviewChat
       session={session}
       language={selectedLanguage}
+      setLanguage={setSelectedLanguage}
       apiKey={apiKey}
       provider={provider}
       model={model}
@@ -115,13 +125,15 @@ function LanguageSelect({ selectedLanguage, setSelectedLanguage, onContinue }) {
             <button
               key={lang.code}
               onClick={() => setSelectedLanguage(lang.code)}
-              className={`w-full text-left px-4 py-3 rounded-xl border transition-all text-sm ${
+              dir={isRtl(lang.code) ? 'rtl' : 'ltr'}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-xl border transition-all text-sm ${
                 selectedLanguage === lang.code
                   ? 'border-primary-500 bg-primary-50 text-primary-700 dark:bg-primary-900/15 dark:border-primary-400 dark:text-primary-300 ring-1 ring-primary-500/20'
                   : 'border-surface-200 dark:border-surface-700 text-surface-700 dark:text-surface-300 hover:border-surface-300 dark:hover:border-surface-600'
               }`}
             >
-              {lang.label}
+              <span className="font-medium">{lang.native || lang.label}</span>
+              <span className="text-[11px] text-surface-400">{lang.label}</span>
             </button>
           ))}
         </div>
@@ -228,7 +240,8 @@ function Point({ icon, title, body }) {
 
 /* ─────────────────────────────────────────── */
 
-function InterviewChat({ session, language, apiKey, provider, model, basePrompt }) {
+function InterviewChat({ session, language, setLanguage, apiKey, provider, model, basePrompt }) {
+  const rtl = isRtl(language);
   const navigate = useNavigate();
 
   const {
@@ -432,19 +445,35 @@ function InterviewChat({ session, language, apiKey, provider, model, basePrompt 
   const pct = progress.completionPercent || Math.round((progress.currentQuestion / Math.max(progress.totalQuestions, progress.currentQuestion)) * 100);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-surface-950">
+    <div dir={rtl ? 'rtl' : 'ltr'} className="min-h-screen flex flex-col bg-white dark:bg-surface-950">
       {/* Header */}
       <header className="border-b border-surface-100 dark:border-surface-800 px-4 py-3">
-        <div className="max-w-2xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="w-6 h-6 rounded-md bg-primary-600 flex items-center justify-center">
+        <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-6 h-6 rounded-md bg-primary-600 flex items-center justify-center flex-shrink-0">
               <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
               </svg>
             </span>
             <span className="text-sm font-semibold text-surface-900 dark:text-white">Interview</span>
           </div>
-          <span className="text-xs text-surface-400 tabular-nums">{pct}%</span>
+          <div className="flex items-center gap-3 flex-shrink-0">
+            {/* Language switcher */}
+            <select
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
+              dir="ltr"
+              className="text-xs bg-transparent border border-surface-200 dark:border-surface-700 rounded-lg px-2 py-1 text-surface-600 dark:text-surface-300 focus:outline-none focus:border-primary-500 cursor-pointer"
+              aria-label="Change language"
+            >
+              {LANGUAGES.map((lang) => (
+                <option key={lang.code} value={lang.code}>
+                  {lang.native || lang.label}
+                </option>
+              ))}
+            </select>
+            <span className="text-xs text-surface-400 tabular-nums">{pct}%</span>
+          </div>
         </div>
         <div className="max-w-2xl mx-auto mt-2 h-1 rounded-full bg-surface-100 dark:bg-surface-800">
           <div
@@ -539,7 +568,9 @@ function InterviewChat({ session, language, apiKey, provider, model, basePrompt 
                     : 'Type your answer...'
                 }
                 disabled={disabled || hasError || isListening || isTranscribing}
-                className={`w-full rounded-xl border bg-surface-50 dark:bg-surface-900 px-4 py-3 pr-12 text-sm text-surface-900 dark:text-white placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:opacity-60 transition-colors ${
+                className={`w-full rounded-xl border bg-surface-50 dark:bg-surface-900 py-3 text-sm text-surface-900 dark:text-white placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:opacity-60 transition-colors ${
+                  rtl ? 'pr-4 pl-12 text-right' : 'pl-4 pr-12 text-left'
+                } ${
                   isListening
                     ? 'border-red-400 ring-2 ring-red-200 dark:ring-red-900/40'
                     : isTranscribing
@@ -554,7 +585,7 @@ function InterviewChat({ session, language, apiKey, provider, model, basePrompt 
                     else startListening((text) => setInputText(text), inputText);
                   }}
                   disabled={disabled || hasError || isTranscribing}
-                  className={`absolute right-3 top-1/2 -translate-y-1/2 disabled:opacity-30 ${
+                  className={`absolute ${rtl ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 disabled:opacity-30 ${
                     isListening ? 'text-red-500' : isTranscribing ? 'text-blue-500' : 'text-surface-400 hover:text-surface-600'
                   }`}
                   title={isListening ? 'Stop recording' : 'Voice input'}
