@@ -1,42 +1,52 @@
-import React from "react";
+import * as React from 'react';
+import { cn } from '@/lib/utils';
 
-export default function Textarea({
-  label,
-  value,
-  onChange,
-  placeholder,
-  rows = 4,
-  error,
-  className = "",
-  maxLength,
-  ...rest
-}) {
-  const charCount = value ? value.length : 0;
+/**
+ * Shadcn-style Textarea.
+ * Also accepts legacy {label, error, maxLength} props for backward compat.
+ */
+const Textarea = React.forwardRef(
+  ({ className, label, error, maxLength, value, ...props }, ref) => {
+    const charCount = typeof value === 'string' ? value.length : 0;
 
-  return (
-    <div className={className}>
-      {label && (
-        <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-          {label}
-        </label>
-      )}
+    const textarea = (
       <textarea
+        ref={ref}
         value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        rows={rows}
         maxLength={maxLength}
-        className={`block w-full rounded-lg border bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500 ${error ? "border-red-500 focus:ring-red-500" : "border-gray-300 dark:border-gray-600"}`}
-        {...rest}
-      />
-      <div className="mt-1 flex justify-between">
-        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-        {maxLength != null && (
-          <p className="ml-auto text-xs text-gray-400">
-            {charCount}/{maxLength}
-          </p>
+        className={cn(
+          'flex min-h-[60px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm',
+          'placeholder:text-muted-foreground',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
+          'disabled:cursor-not-allowed disabled:opacity-50',
+          error && 'border-destructive focus-visible:ring-destructive',
+          !label && className
         )}
+        {...props}
+      />
+    );
+
+    if (!label && !error && maxLength == null) return textarea;
+
+    return (
+      <div className={label ? className : ''}>
+        {label && (
+          <label className="mb-1.5 block text-sm font-medium text-foreground">{label}</label>
+        )}
+        {textarea}
+        <div className="mt-1 flex justify-between">
+          {error && <p className="text-sm text-destructive">{error}</p>}
+          {maxLength != null && (
+            <p className="ml-auto text-xs text-muted-foreground">
+              {charCount}/{maxLength}
+            </p>
+          )}
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
+);
+Textarea.displayName = 'Textarea';
+
+export { Textarea };
+export default Textarea;
