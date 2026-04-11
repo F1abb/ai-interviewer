@@ -129,19 +129,21 @@ function LandingScreen({ language, setLanguage, onStart }) {
             {t(language, 'consentSubtitle')}
           </p>
 
-          <div className={`mt-8 space-y-3 ${rtl ? 'text-right' : 'text-left'}`}>
-            <LandingPoint
-              title={t(language, 'pointResearchTitle')}
-              body={t(language, 'pointResearchBody')}
-            />
-            <LandingPoint
-              title={t(language, 'pointUsersTitle')}
-              body={t(language, 'pointUsersBody')}
-            />
-            <LandingPoint
-              title={t(language, 'pointDataTitle')}
-              body={t(language, 'pointDataBody')}
-            />
+          <div className="mt-8 flex justify-center">
+            <div className={`inline-block space-y-3 ${rtl ? 'text-right' : 'text-left'}`}>
+              <LandingPoint
+                title={t(language, 'pointResearchTitle')}
+                body={t(language, 'pointResearchBody')}
+              />
+              <LandingPoint
+                title={t(language, 'pointUsersTitle')}
+                body={t(language, 'pointUsersBody')}
+              />
+              <LandingPoint
+                title={t(language, 'pointDataTitle')}
+                body={t(language, 'pointDataBody')}
+              />
+            </div>
           </div>
 
           <button
