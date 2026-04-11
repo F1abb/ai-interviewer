@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router';
 import { useState } from 'react';
 import useSettingsStore from '../stores/useSettingsStore';
 import useInterviewStore from '../stores/useInterviewStore';
+import useSessionsStore from '../stores/useSessionsStore';
 import { initGemini, PROVIDERS } from '../services/gemini';
 import { INTERVIEW_TYPES, INTERVIEW_DEPTHS, DEFAULT_SYSTEM_PROMPT } from '../utils/constants';
 
@@ -30,6 +31,8 @@ export default function SetupPage() {
   const [depth, setDepth] = useState('standard');
   const [errors, setErrors] = useState({});
   const [showPrompt, setShowPrompt] = useState(false);
+  const [createdId, setCreatedId] = useState(null);
+  const [copied, setCopied] = useState(false);
 
   const estimatedQuestions = DEPTH_QUESTIONS[depth] || 12;
 
@@ -48,7 +51,79 @@ export default function SetupPage() {
     useInterviewStore.getState().initSession({
       id, researchGoal, product, competitors, persona, interviewType, depth, systemPrompt, estimatedQuestions, provider, model,
     });
-    navigate(`/interview/${id}`);
+    // Also save it to the archive so the participant link works
+    useSessionsStore.getState().saveSession(useInterviewStore.getState().session);
+    setCreatedId(id);
+  }
+
+  function participantUrl(id) {
+    return `${window.location.origin}/i/${id}`;
+  }
+
+  function copyLink() {
+    if (!createdId) return;
+    navigator.clipboard.writeText(participantUrl(createdId)).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    });
+  }
+
+  // Ready state — show share link
+  if (createdId) {
+    return (
+      <div className="flex-1 overflow-y-auto">
+        <div className="max-w-xl mx-auto px-6 py-12">
+          <div className="text-center mb-8">
+            <div className="w-14 h-14 mx-auto mb-5 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
+              <svg className="w-7 h-7 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h1 className="text-2xl font-semibold text-surface-900 dark:text-white tracking-tight">
+              Interview ready
+            </h1>
+            <p className="mt-2 text-sm text-surface-500 dark:text-surface-400">
+              Share this link with your participant to begin
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-900/50 mb-6">
+            <p className="text-[11px] font-medium text-surface-400 dark:text-surface-500 uppercase tracking-widest mb-2">
+              Participant link
+            </p>
+            <div className="flex items-center gap-2">
+              <input
+                readOnly
+                value={participantUrl(createdId)}
+                className="flex-1 bg-transparent text-[13px] text-surface-700 dark:text-surface-300 font-mono truncate focus:outline-none"
+                onFocus={(e) => e.target.select()}
+              />
+              <button
+                onClick={copyLink}
+                className="flex-shrink-0 px-3 py-1.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-[12px] font-medium transition-colors"
+              >
+                {copied ? 'Copied!' : 'Copy'}
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <button
+              onClick={() => window.open(participantUrl(createdId), '_blank')}
+              className="w-full py-3 rounded-xl border border-surface-200 dark:border-surface-700 text-sm font-medium text-surface-700 dark:text-surface-300 hover:border-primary-400 dark:hover:border-primary-500 transition-colors"
+            >
+              Preview as participant
+            </button>
+            <button
+              onClick={() => navigate('/dashboard')}
+              className="w-full py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-medium text-sm transition-colors"
+            >
+              Back to dashboard
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -237,7 +312,7 @@ export default function SetupPage() {
             onClick={handleStart}
             className="w-full py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-medium text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-surface-950"
           >
-            Start Interview
+            Create Interview
           </button>
         </div>
       </div>

@@ -5,7 +5,7 @@ import useSessionsStore from '../stores/useSessionsStore';
 import useSettingsStore from '../stores/useSettingsStore';
 import { initGemini, streamInterview, categorizeError } from '../services/gemini';
 import { buildSystemPrompt } from '../services/promptBuilder';
-import { parseMetadataFromResponse, extractTagsFromText, mergeTags, getTagInfo, detectBias } from '../services/tagger';
+import { parseMetadataFromResponse, extractTagsFromText } from '../services/tagger';
 import Card from '../components/ui/Card';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
@@ -37,7 +37,6 @@ function MessageBubble({ message, onRetry, onGoBack }) {
   const isUser = message.role === 'user';
   const isError = !isUser && message.content.startsWith('__ERROR__');
   const displayContent = isError ? message.content.replace('__ERROR__', '') : message.content;
-  const biasFlags = !isUser && !isError ? detectBias(message.content) : [];
 
   if (isError) {
     const isRateLimit = displayContent.toLowerCase().includes('rate limit');
@@ -92,29 +91,6 @@ function MessageBubble({ message, onRetry, onGoBack }) {
         }`}
       >
         <p className="whitespace-pre-wrap text-sm leading-relaxed">{displayContent}</p>
-
-        {!isUser && message.tags && message.tags.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1">
-            {message.tags.map((tag) => {
-              const info = getTagInfo(tag);
-              return (
-                <Badge key={tag} variant={info.color} className="text-[10px]">
-                  {info.label}
-                </Badge>
-              );
-            })}
-          </div>
-        )}
-
-        {biasFlags.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1">
-            {biasFlags.map((flag, i) => (
-              <Badge key={i} variant="bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300" className="text-[10px]">
-                Bias: {flag.message}
-              </Badge>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );
@@ -143,187 +119,6 @@ function ProgressBar({ progress }) {
   );
 }
 
-function NoteItem({ note, onEdit, onDelete }) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [text, setText] = useState(note.text);
-  const inputRef = useRef(null);
-
-  useEffect(() => {
-    if (isEditing && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [isEditing]);
-
-  const handleSave = () => {
-    setIsEditing(false);
-    if (text.trim() && text !== note.text) {
-      onEdit(note.id, text.trim());
-    } else {
-      setText(note.text);
-    }
-  };
-
-  const typeColors = {
-    quote: 'border-l-purple-500',
-    observation: 'border-l-teal-500',
-    insight: 'border-l-amber-500',
-  };
-
-  return (
-    <div className={`border-l-2 ${typeColors[note.type] || 'border-l-gray-300'} pl-3 py-1 group`}>
-      {isEditing ? (
-        <textarea
-          ref={inputRef}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onBlur={handleSave}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSave(); } }}
-          className="w-full text-xs bg-transparent border border-gray-300 dark:border-gray-600 rounded p-1 resize-none focus:outline-none focus:ring-1 focus:ring-blue-500 dark:text-gray-200"
-          rows={2}
-        />
-      ) : (
-        <div className="flex items-start gap-1">
-          <p
-            className="text-xs text-gray-700 dark:text-gray-300 cursor-pointer flex-1 hover:bg-gray-50 dark:hover:bg-gray-800 rounded px-1 -mx-1"
-            onClick={() => setIsEditing(true)}
-            title="Click to edit"
-          >
-            {note.text}
-          </p>
-          <button
-            onClick={() => onDelete(note.id)}
-            className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 text-xs transition-opacity flex-shrink-0"
-            title="Delete note"
-          >
-            &times;
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function SidePanel({ session, onAddNote, onEditNote, onDeleteNote, isOpen, onToggle }) {
-  const [newNoteType, setNewNoteType] = useState('observation');
-  const [newNoteText, setNewNoteText] = useState('');
-  const [isAdding, setIsAdding] = useState(false);
-
-  const notes = session?.notes || [];
-  const quotes = notes.filter((n) => n.type === 'quote');
-  const observations = notes.filter((n) => n.type === 'observation');
-  const insights = notes.filter((n) => n.type === 'insight');
-
-  const handleAddNote = () => {
-    if (newNoteText.trim()) {
-      onAddNote({ type: newNoteType, text: newNoteText.trim() });
-      setNewNoteText('');
-      setIsAdding(false);
-    }
-  };
-
-  return (
-    <>
-      <button
-        onClick={onToggle}
-        className={`fixed top-1/2 -translate-y-1/2 z-20 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-md rounded-l-lg p-1.5 transition-all ${
-          isOpen ? 'right-80' : 'right-0'
-        } lg:hidden`}
-        title={isOpen ? 'Hide panel' : 'Show notes'}
-      >
-        <svg className="w-4 h-4 text-gray-600 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={isOpen ? 'M9 5l7 7-7 7' : 'M15 19l-7-7 7-7'} />
-        </svg>
-      </button>
-
-      <aside
-        className={`fixed right-0 top-0 h-full w-80 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 shadow-lg z-10 transition-transform duration-300 overflow-y-auto ${
-          isOpen ? 'translate-x-0' : 'translate-x-full'
-        } lg:static lg:translate-x-0 lg:shadow-none lg:z-auto`}
-      >
-        <div className="p-4 space-y-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Notes</h2>
-            <Button variant="ghost" size="sm" onClick={() => setIsAdding(!isAdding)}>
-              {isAdding ? 'Cancel' : '+ Add Note'}
-            </Button>
-          </div>
-
-          {isAdding && (
-            <div className="space-y-2 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-              <select
-                value={newNoteType}
-                onChange={(e) => setNewNoteType(e.target.value)}
-                className="w-full text-xs border border-gray-300 dark:border-gray-600 rounded px-2 py-1.5 bg-white dark:bg-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              >
-                <option value="quote">Key Quote</option>
-                <option value="observation">Observation</option>
-                <option value="insight">Insight</option>
-              </select>
-              <textarea
-                value={newNoteText}
-                onChange={(e) => setNewNoteText(e.target.value)}
-                placeholder="Write your note..."
-                className="w-full text-xs border border-gray-300 dark:border-gray-600 rounded p-2 resize-none bg-white dark:bg-gray-700 dark:text-gray-200 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                rows={3}
-              />
-              <Button size="sm" onClick={handleAddNote} disabled={!newNoteText.trim()}>
-                Save Note
-              </Button>
-            </div>
-          )}
-
-          {/* Key Quotes */}
-          <div>
-            <h3 className="text-xs font-semibold text-purple-600 dark:text-purple-400 uppercase tracking-wider mb-2">
-              Key Quotes ({quotes.length})
-            </h3>
-            {quotes.length === 0 ? (
-              <p className="text-xs text-gray-400 dark:text-gray-500 italic">Quotes will appear here automatically</p>
-            ) : (
-              <div className="space-y-2">
-                {quotes.map((n) => (
-                  <NoteItem key={n.id} note={n} onEdit={onEditNote} onDelete={onDeleteNote} />
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Observations */}
-          <div>
-            <h3 className="text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wider mb-2">
-              Observations ({observations.length})
-            </h3>
-            {observations.length === 0 ? (
-              <p className="text-xs text-gray-400 dark:text-gray-500 italic">Observations will appear here automatically</p>
-            ) : (
-              <div className="space-y-2">
-                {observations.map((n) => (
-                  <NoteItem key={n.id} note={n} onEdit={onEditNote} onDelete={onDeleteNote} />
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Insights */}
-          <div>
-            <h3 className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-2">
-              Insights ({insights.length})
-            </h3>
-            {insights.length === 0 ? (
-              <p className="text-xs text-gray-400 dark:text-gray-500 italic">Insights will appear here automatically</p>
-            ) : (
-              <div className="space-y-2">
-                {insights.map((n) => (
-                  <NoteItem key={n.id} note={n} onEdit={onEditNote} onDelete={onDeleteNote} />
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </aside>
-    </>
-  );
-}
 
 export default function InterviewPage() {
   const { sessionId } = useParams();
@@ -338,8 +133,6 @@ export default function InterviewPage() {
     updateLastAiMessage,
     setMessageTags,
     addNote,
-    editNote,
-    deleteNote,
     setProgress,
     setStreaming,
     setAnalyzing,
@@ -351,8 +144,7 @@ export default function InterviewPage() {
 
   const [inputText, setInputText] = useState('');
   const [showWrapUp, setShowWrapUp] = useState(false);
-  const [sidePanelOpen, setSidePanelOpen] = useState(false);
-  const { isListening, startListening, stopListening, isSupported: voiceSupported } = useVoiceInput();
+  const { isListening, isTranscribing, startListening, stopListening, isSupported: voiceSupported, error: voiceError } = useVoiceInput();
 
   const messagesEndRef = useRef(null);
   const chatContainerRef = useRef(null);
@@ -429,7 +221,17 @@ export default function InterviewPage() {
       for await (const chunk of streamInterview(messagesToSend, fullSystemPrompt, session.config.model || model)) {
         if (streamAbortRef.current) break;
         accumulated += chunk;
-        updateLastAiMessage(accumulated);
+        // Only show content up to (but not including) the ---JSON--- separator during streaming.
+        // Also trim any trailing partial separator like "-", "--", "---J", etc.
+        const sepIdx = accumulated.indexOf('---JSON---');
+        let displayText;
+        if (sepIdx !== -1) {
+          displayText = accumulated.substring(0, sepIdx).trimEnd();
+        } else {
+          // Strip any trailing partial match of "---JSON---"
+          displayText = accumulated.replace(/-{1,3}(J(S(O(N(-{1,3})?)?)?)?)?$/, '');
+        }
+        updateLastAiMessage(displayText);
       }
 
       setStreaming(false);
@@ -452,26 +254,24 @@ export default function InterviewPage() {
           });
         }
 
-        // Get the last AI message id
+        // Tags describe the user's previous answer — apply them to the last user message
         const currentState = useInterviewStore.getState().session;
-        const lastMsg = currentState?.messages[currentState.messages.length - 1];
+        if (metadata.tags && metadata.tags.length > 0) {
+          const lastUserMsg = [...(currentState?.messages || [])].reverse().find((m) => m.role === 'user');
+          if (lastUserMsg) {
+            setMessageTags(lastUserMsg.id, metadata.tags);
+          }
+        }
 
-        if (lastMsg && lastMsg.role === 'ai') {
-          // Set tags on the AI message
-          if (metadata.tags && metadata.tags.length > 0) {
-            setMessageTags(lastMsg.id, metadata.tags);
-          }
-
-          // Auto-add notes
-          if (metadata.keyQuote) {
-            addNote({ type: 'quote', text: metadata.keyQuote });
-          }
-          if (metadata.observation) {
-            addNote({ type: 'observation', text: metadata.observation });
-          }
-          if (metadata.insight) {
-            addNote({ type: 'insight', text: metadata.insight });
-          }
+        // Auto-add notes (attached to session, not to a specific message)
+        if (metadata.keyQuote) {
+          addNote({ type: 'quote', text: metadata.keyQuote });
+        }
+        if (metadata.observation) {
+          addNote({ type: 'observation', text: metadata.observation });
+        }
+        if (metadata.insight) {
+          addNote({ type: 'insight', text: metadata.insight });
         }
 
         // Check if AI suggests wrapping up
@@ -518,6 +318,9 @@ export default function InterviewPage() {
     (text) => {
       if (!text.trim() || isStreaming || isAnalyzing) return;
 
+      // Stop voice input if still listening
+      if (isListening) stopListening();
+
       // Remove any trailing error message before adding user message
       const currentMsgs = useInterviewStore.getState().session?.messages || [];
       const lastMsg = currentMsgs[currentMsgs.length - 1];
@@ -546,7 +349,7 @@ export default function InterviewPage() {
       setInputText('');
       sendAiMessage();
     },
-    [isStreaming, isAnalyzing, addMessage, removeLastMessage, setMessageTags, sendAiMessage]
+    [isStreaming, isAnalyzing, isListening, stopListening, addMessage, removeLastMessage, setMessageTags, sendAiMessage]
   );
 
   const handleKeyDown = (e) => {
@@ -628,6 +431,11 @@ export default function InterviewPage() {
         {/* Input Area */}
         <div className="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-3">
           <div className="max-w-3xl mx-auto">
+            {voiceError && (
+              <div className="mb-2 px-3 py-1.5 text-[12px] text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+                {voiceError}
+              </div>
+            )}
             <div className="flex items-end gap-2">
               <div className="flex-1 relative">
                 <input
@@ -635,29 +443,65 @@ export default function InterviewPage() {
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder={disabled ? 'Waiting for response...' : hasError ? 'Click Retry or Back to Setup above' : 'Type your response...'}
-                  disabled={disabled || hasError}
-                  className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 px-4 py-3 pr-12 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
+                  placeholder={
+                    disabled
+                      ? 'Waiting for response...'
+                      : hasError
+                      ? 'Click Retry or Back to Setup above'
+                      : isListening
+                      ? 'Recording... click mic to stop'
+                      : isTranscribing
+                      ? 'Transcribing audio...'
+                      : 'Type your response...'
+                  }
+                  disabled={disabled || hasError || isListening || isTranscribing}
+                  className={`w-full rounded-xl border bg-gray-50 dark:bg-gray-800 px-4 py-3 pr-12 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${
+                    isListening
+                      ? 'border-red-400 ring-2 ring-red-200 dark:ring-red-900/40'
+                      : isTranscribing
+                      ? 'border-blue-400 ring-2 ring-blue-200 dark:ring-blue-900/40'
+                      : 'border-gray-300 dark:border-gray-600'
+                  }`}
                 />
                 {voiceSupported && (
                   <button
                     className={`absolute right-3 top-1/2 -translate-y-1/2 disabled:opacity-30 transition-colors ${
-                      isListening ? 'text-red-500 animate-pulse' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'
+                      isListening
+                        ? 'text-red-500'
+                        : isTranscribing
+                        ? 'text-blue-500'
+                        : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'
                     }`}
-                    disabled={disabled}
-                    title={isListening ? 'Stop recording' : 'Voice input'}
+                    disabled={disabled || hasError || isTranscribing}
+                    title={isListening ? 'Stop recording' : isTranscribing ? 'Transcribing...' : 'Start voice input'}
                     type="button"
                     onClick={() => {
                       if (isListening) {
                         stopListening();
                       } else {
-                        startListening((text) => setInputText(text));
+                        startListening((text) => setInputText(text), inputText);
                       }
                     }}
                   >
-                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 01-3 3z" />
-                    </svg>
+                    {isListening ? (
+                      <span className="relative flex h-5 w-5 items-center justify-center">
+                        <span className="absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75 animate-ping" />
+                        <svg className="relative w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M12 14a3 3 0 003-3V5a3 3 0 10-6 0v6a3 3 0 003 3z" />
+                          <path d="M19 11a1 1 0 10-2 0 5 5 0 01-10 0 1 1 0 10-2 0 7 7 0 006 6.93V20H8a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07A7 7 0 0019 11z" />
+                        </svg>
+                      </span>
+                    ) : isTranscribing ? (
+                      <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                      </svg>
+                    ) : (
+                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 14a3 3 0 003-3V5a3 3 0 10-6 0v6a3 3 0 003 3z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-14 0M12 18v4m-4 0h8" />
+                      </svg>
+                    )}
                   </button>
                 )}
               </div>
@@ -679,7 +523,7 @@ export default function InterviewPage() {
                   disabled={disabled}
                   className="text-[12px] text-surface-400 dark:text-surface-500 hover:text-red-500 dark:hover:text-red-400 disabled:opacity-40 transition-colors"
                 >
-                  End interview &amp; view summary
+                  End interview
                 </button>
               </div>
             )}
@@ -687,29 +531,6 @@ export default function InterviewPage() {
         </div>
       </div>
 
-      {/* Side Panel */}
-      <div className="hidden lg:block w-80 flex-shrink-0">
-        <SidePanel
-          session={session}
-          onAddNote={addNote}
-          onEditNote={editNote}
-          onDeleteNote={deleteNote}
-          isOpen={sidePanelOpen}
-          onToggle={() => setSidePanelOpen(!sidePanelOpen)}
-        />
-      </div>
-
-      {/* Mobile side panel (overlay) */}
-      <div className="lg:hidden">
-        <SidePanel
-          session={session}
-          onAddNote={addNote}
-          onEditNote={editNote}
-          onDeleteNote={deleteNote}
-          isOpen={sidePanelOpen}
-          onToggle={() => setSidePanelOpen(!sidePanelOpen)}
-        />
-      </div>
     </div>
   );
 }

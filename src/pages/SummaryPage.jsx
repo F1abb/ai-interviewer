@@ -240,6 +240,65 @@ export default function SummaryPage() {
         </div>
       </div>
 
+      {/* ── Research Notes (auto-captured during interview) ── */}
+      {session.notes && session.notes.length > 0 && (
+        <section>
+          <SectionHeading>Research Notes</SectionHeading>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Key Quotes */}
+            <Card>
+              <h3 className="text-xs font-semibold text-purple-600 dark:text-purple-400 uppercase tracking-wider mb-3">
+                Key Quotes ({session.notes.filter((n) => n.type === 'quote').length})
+              </h3>
+              <div className="space-y-2">
+                {session.notes.filter((n) => n.type === 'quote').map((n) => (
+                  <p key={n.id} className="text-sm text-gray-700 dark:text-gray-300 border-l-2 border-purple-500 pl-3 italic">
+                    "{n.text}"
+                  </p>
+                ))}
+                {session.notes.filter((n) => n.type === 'quote').length === 0 && (
+                  <p className="text-xs text-gray-400 italic">No quotes captured</p>
+                )}
+              </div>
+            </Card>
+
+            {/* Observations */}
+            <Card>
+              <h3 className="text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wider mb-3">
+                Observations ({session.notes.filter((n) => n.type === 'observation').length})
+              </h3>
+              <div className="space-y-2">
+                {session.notes.filter((n) => n.type === 'observation').map((n) => (
+                  <p key={n.id} className="text-sm text-gray-700 dark:text-gray-300 border-l-2 border-teal-500 pl-3">
+                    {n.text}
+                  </p>
+                ))}
+                {session.notes.filter((n) => n.type === 'observation').length === 0 && (
+                  <p className="text-xs text-gray-400 italic">No observations captured</p>
+                )}
+              </div>
+            </Card>
+
+            {/* Insights */}
+            <Card>
+              <h3 className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-3">
+                Insights ({session.notes.filter((n) => n.type === 'insight').length})
+              </h3>
+              <div className="space-y-2">
+                {session.notes.filter((n) => n.type === 'insight').map((n) => (
+                  <p key={n.id} className="text-sm text-gray-700 dark:text-gray-300 border-l-2 border-amber-500 pl-3">
+                    {n.text}
+                  </p>
+                ))}
+                {session.notes.filter((n) => n.type === 'insight').length === 0 && (
+                  <p className="text-xs text-gray-400 italic">No insights captured</p>
+                )}
+              </div>
+            </Card>
+          </div>
+        </section>
+      )}
+
       {/* ── Key Themes ── */}
       {themes.length > 0 && (
         <section>

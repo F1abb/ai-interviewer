@@ -264,6 +264,62 @@ export async function analyzeContent(content, analysisPrompt, model) {
   }
 }
 
+// ── Audio transcription (Whisper for OpenAI, Gemini audio input for Gemini) ──
+export async function transcribeAudio(audioBlob) {
+  if (!currentApiKey) throw new Error('API key not set. Please enter your key in Setup.');
+
+  if (currentProvider === 'openai') {
+    const formData = new FormData();
+    formData.append('file', audioBlob, 'audio.webm');
+    formData.append('model', 'whisper-1');
+
+    const res = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${currentApiKey}` },
+      body: formData,
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || `Transcription failed: ${res.status}`);
+    }
+    const data = await res.json();
+    return data.text || '';
+  }
+
+  // Default: use Gemini (supports audio input via inlineData)
+  if (!geminiClient) throw new Error('Gemini not initialized.');
+
+  // Convert blob to base64
+  const base64 = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = reader.result;
+      // strip "data:audio/webm;base64," prefix
+      const comma = result.indexOf(',');
+      resolve(comma >= 0 ? result.substring(comma + 1) : result);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(audioBlob);
+  });
+
+  const mimeType = audioBlob.type || 'audio/webm';
+
+  const response = await geminiClient.models.generateContent({
+    model: 'gemini-2.5-flash',
+    contents: [
+      {
+        role: 'user',
+        parts: [
+          { text: 'Transcribe this audio exactly as spoken. Return ONLY the transcription text, nothing else. No explanations, no labels, no quotes.' },
+          { inlineData: { mimeType, data: base64 } },
+        ],
+      },
+    ],
+  });
+
+  return (response.text || '').trim();
+}
+
 export function categorizeError(error) {
   const msg = (error?.message || '').toLowerCase();
   const status = error?.status || error?.httpStatusCode || 0;

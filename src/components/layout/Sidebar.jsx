@@ -2,12 +2,20 @@ import { NavLink, useNavigate } from 'react-router';
 import ThemeToggle from './ThemeToggle';
 import useSessionsStore from '../../stores/useSessionsStore';
 import useInterviewStore from '../../stores/useInterviewStore';
+import useAuthStore from '../../stores/useAuthStore';
 
 export default function Sidebar({ isOpen, onClose }) {
   const navigate = useNavigate();
   const sessions = useSessionsStore((s) => s.sessions);
   const deleteSession = useSessionsStore((s) => s.deleteSession);
   const activeSession = useInterviewStore((s) => s.session);
+  const user = useAuthStore((s) => s.user);
+  const logout = useAuthStore((s) => s.logout);
+
+  function handleLogout() {
+    logout();
+    navigate('/login', { replace: true });
+  }
 
   function handleDelete(e, sessionId) {
     e.preventDefault();
@@ -44,9 +52,25 @@ export default function Sidebar({ isOpen, onClose }) {
         {/* Nav */}
         <nav className="flex-1 px-3 space-y-0.5 overflow-y-auto">
           <NavLink
-            to="/"
+            to="/dashboard"
             onClick={onClose}
-            end
+            className={({ isActive }) =>
+              `flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors ${
+                isActive
+                  ? 'bg-surface-100 text-surface-900 dark:bg-surface-800 dark:text-white'
+                  : 'text-surface-500 dark:text-surface-400 hover:text-surface-900 hover:bg-surface-50 dark:hover:text-white dark:hover:bg-surface-800/50'
+              }`
+            }
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            Dashboard
+          </NavLink>
+
+          <NavLink
+            to="/new"
+            onClick={onClose}
             className={({ isActive }) =>
               `flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors ${
                 isActive
@@ -136,8 +160,36 @@ export default function Sidebar({ isOpen, onClose }) {
         </nav>
 
         {/* Footer */}
-        <div className="px-4 py-3 border-t border-surface-100 dark:border-surface-800">
-          <ThemeToggle />
+        <div className="border-t border-surface-100 dark:border-surface-800 p-3 space-y-2">
+          {user && (
+            <div className="flex items-center justify-between px-1">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-7 h-7 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 text-[11px] font-semibold flex items-center justify-center flex-shrink-0">
+                  {(user.name || user.email).charAt(0).toUpperCase()}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[12px] font-medium text-surface-900 dark:text-white truncate">
+                    {user.name}
+                  </p>
+                  <p className="text-[10px] text-surface-400 dark:text-surface-500 truncate">
+                    {user.email}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={handleLogout}
+                className="flex-shrink-0 p-1.5 rounded-md text-surface-400 hover:text-red-500 dark:hover:text-red-400 hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors"
+                title="Sign out"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+              </button>
+            </div>
+          )}
+          <div className="px-1">
+            <ThemeToggle />
+          </div>
         </div>
       </aside>
     </>
