@@ -39,12 +39,8 @@ export default function Sidebar({ isOpen, onClose }) {
         {/* Logo */}
         <div className="px-5 pt-5 pb-4">
           <h1 className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-xl bg-primary-600 flex items-center justify-center shadow-sm">
-              <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-              </svg>
-            </span>
-            <span className="text-[15px] font-semibold tracking-tight text-surface-900 dark:text-white">
+            <span className="logo-mark w-8 h-8 rounded-xl" />
+            <span className="text-[15px] font-semibold tracking-tight text-foreground">
               Insightful
             </span>
           </h1>
