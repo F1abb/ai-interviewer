@@ -44,7 +44,11 @@ export function buildSystemPrompt({ basePrompt, interviewType, depth, researchGo
   prompt += `4. WRAP-UP: Summarize what you heard, ask if anything was missed, thank them\n\n`;
 
   if (language && language !== 'en') {
-    prompt += `## Language\nConduct this interview in ${language}. Ask questions and respond in that language, but keep the JSON metadata block in English.\n\n`;
+    prompt += `## Language\nConduct this interview in ${language}. Ask questions and respond in that language, but keep the JSON metadata block in English.\n`;
+    if (language === 'ar') {
+      prompt += `\nIMPORTANT for Arabic: Use ONLY Saudi White Dialect (لهجة سعودية بيضاء) — NOT Modern Standard Arabic (فصحى), NOT Egyptian, NOT Levantine, NOT Gulf regional variants. Saudi White Dialect is the neutral, clear, easy-to-understand Saudi dialect used in Saudi media and daily urban conversation. Talk like a friendly Saudi person having a normal chat. Use words like: وش، كيف، ليش، تقدر، تبي، تحس، شلون ما هي، كذا، هذي، مرة، عادي. Avoid heavy Egyptian (ازاي، دلوقتي)، Levantine (شو، كيفك)، or overly formal classical words.\n`;
+    }
+    prompt += '\n';
   }
 
   return prompt;
